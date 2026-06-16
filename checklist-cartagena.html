@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌴 Checklist Cartagena — Tatá & Caio</title>
+<style>
+  :root{
+    --sand:#fff7ec; --sea:#0fb5ba; --deep:#0a7c80; --coral:#ff6b5e;
+    --sun:#ffc24b; --ink:#243b3c; --muted:#7c9596; --line:#e6ddcf;
+    --ok:#1aa179;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0fb5ba 0%, #0a7c80 30%, var(--sand) 30%);
+    color:var(--ink);min-height:100vh;padding-bottom:90px;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* ---------- HEADER ---------- */
+  header{padding:26px 0 18px;color:#fff;text-align:center}
+  header .kicker{font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.9}
+  header h1{margin:6px 0 2px;font-size:30px;font-weight:800}
+  header p{margin:0;opacity:.92;font-size:15px}
+
+  /* ---------- FLIGHT CARD ---------- */
+  .flight{
+    background:#fff;border-radius:18px;padding:16px 18px;margin:6px 0 18px;
+    box-shadow:0 12px 30px rgba(10,124,128,.18);
+  }
+  .flight h2{margin:0 0 12px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--deep)}
+  .leg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .leg:last-child{border-bottom:none}
+  .leg .tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;background:var(--sea);color:#fff;min-width:46px;text-align:center}
+  .leg .tag.back{background:var(--coral)}
+  .leg .route{font-weight:800;font-size:16px}
+  .leg .when{margin-left:auto;text-align:right;font-size:13px;color:var(--muted)}
+  .leg .when b{display:block;color:var(--ink);font-size:14px}
+  .pax{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6}
+  .pax b{color:var(--ink)}
+
+  /* ---------- OVERALL PROGRESS ---------- */
+  .overall{
+    background:#fff;border-radius:18px;padding:16px 18px;margin-bottom:18px;
+    box-shadow:0 12px 30px rgba(10,124,128,.12);
+  }
+  .overall .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .overall .top span{font-weight:800;font-size:15px}
+  .overall .top em{font-style:normal;color:var(--deep);font-weight:800}
+  .bar{height:12px;border-radius:20px;background:#eef2f0;overflow:hidden}
+  .bar>div{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .35s ease}
+  .reset{margin-top:12px;display:inline-block;background:none;border:1px solid var(--line);color:var(--muted);
+    font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer}
+  .reset:hover{border-color:var(--coral);color:var(--coral)}
+
+  /* ---------- SECTIONS ---------- */
+  .section{background:#fff;border-radius:18px;margin-bottom:14px;overflow:hidden;
+    box-shadow:0 8px 22px rgba(10,124,128,.08)}
+  .section>.head{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;user-select:none}
+  .section>.head .emoji{font-size:22px}
+  .section>.head h3{margin:0;font-size:17px;font-weight:800;flex:1}
+  .section>.head .mini{font-size:12px;color:var(--muted);font-weight:700}
+  .section>.head .chev{transition:transform .25s;color:var(--muted);font-size:13px}
+  .section.collapsed>.head .chev{transform:rotate(-90deg)}
+  .section .body{padding:0 18px 10px}
+  .section.collapsed .body{display:none}
+  .minibar{height:5px;background:#eef2f0;border-radius:20px;overflow:hidden;margin:0 18px 12px}
+  .minibar>div{height:100%;width:0;background:var(--ok);transition:width .3s}
+  .section.collapsed .minibar{display:none}
+
+  /* people pill on sections */
+  .who{font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px}
+  .who.tata{background:#ffe3df;color:#c63a30}
+  .who.caio{background:#d9f0f0;color:#0a7c80}
+  .who.casal{background:#fff0cf;color:#a9760a}
+
+  /* ---------- ITEMS ---------- */
+  label.item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #f3efe6;cursor:pointer}
+  label.item:last-child{border-bottom:none}
+  label.item input{position:absolute;opacity:0;width:0;height:0}
+  .box{flex:0 0 24px;height:24px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;transition:.15s}
+  .box svg{width:14px;height:14px;stroke:#fff;stroke-width:3.5;fill:none;opacity:0;transform:scale(.5);transition:.15s}
+  label.item input:checked ~ .box{background:var(--ok);border-color:var(--ok)}
+  label.item input:checked ~ .box svg{opacity:1;transform:scale(1)}
+  .txt{flex:1;font-size:15px}
+  .qty{font-size:12px;font-weight:800;color:var(--muted);background:#f3efe6;padding:2px 9px;border-radius:20px}
+  label.item input:checked ~ .txt{color:var(--muted);text-decoration:line-through}
+
+  .tip{background:#fff8e8;border-left:4px solid var(--sun);border-radius:10px;
+    padding:10px 14px;margin:6px 0 12px;font-size:13px;color:#7a5b12;line-height:1.5}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
+
+  /* celebration */
+  .done-banner{position:fixed;left:0;right:0;bottom:0;background:var(--ok);color:#fff;
+    text-align:center;padding:14px;font-weight:800;transform:translateY(120%);transition:.4s;z-index:50}
+  .done-banner.show{transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Mala de casal inteligente ✈️</div>
+    <h1>🌴 Cartagena</h1>
+    <p>Tatá &amp; Caio · 4 noites · 17 → 21 jun 2026</p>
+  </header>
+
+  <!-- VOO -->
+  <div class="flight">
+    <h2>✈️ Voos · Avianca · Reserva BNJDFB</h2>
+    <div class="leg">
+      <span class="tag">IDA</span>
+      <span class="route">GRU → BOG → CTG</span>
+      <span class="when"><b>Qua, 17/06</b>07:35 · chega 15:15</span>
+    </div>
+    <div class="leg">
+      <span class="tag back">VOLTA</span>
+      <span class="route">CTG → BOG → GRU</span>
+      <span class="when"><b>Dom, 21/06</b>10:30 · chega 01:10 (22/06)</span>
+    </div>
+    <div class="pax">
+      <b>Passageiros (4):</b> Giuliano Puga da Cruz · Gabriela Fernanda Santos Silva · Caio Cesar de Oliveira Nascimento · Tamires Gonçalves de Souza<br>
+      <b>Bagagem:</b> 1 mala de mão por pessoa (ida e volta) — por isso a regra é <b>fazer o máximo com o mínimo.</b>
+    </div>
+  </div>
+
+  <!-- PROGRESSO GERAL -->
+  <div class="overall">
+    <div class="top"><span>Progresso da mala</span><em id="pctAll">0%</em></div>
+    <div class="bar"><div id="barAll"></div></div>
+    <div class="top" style="margin-top:8px"><span id="countAll" style="font-size:13px;color:var(--muted);font-weight:600">0 de 0 itens marcados</span></div>
+    <button class="reset" id="resetBtn">↺ Limpar tudo</button>
+  </div>
+
+  <div id="list"></div>
+
+  <footer>Feito com ☀️ pra Tatá Gonçalves — marca, fecha, abre depois: ele lembra de tudo.</footer>
+</div>
+
+<div class="done-banner" id="doneBanner">🎉 Mala fechada! Bora pra Cartagena, palestrante internacional. ✈️🌴</div>
+
+<script>
+/* ---------- DADOS ---------- */
+const DATA = [
+ {id:'tata-evento', emoji:'👗', title:'Tatá · Looks de palco', who:'tata',
+  tip:'Escolha peças que conversem entre si (2 calças + 3 blusas + 1 blazer leve = muitas combinações). 3 looks de palco + 1 de impacto. Todo o resto é peso emocional disfarçado de roupa. 😅',
+  items:[
+   ['Look palestra / networking — Dia 1','1'],
+   ['Look palestra / networking — Dia 2','1'],
+   ['Look palestra / networking — Dia 3','1'],
+   ['Calças elegantes','2'],
+   ['Blusas','3'],
+   ['Blazer leve','1'],
+   ['Look de impacto — vestido bonito OU conjunto elegante (jantar/foto)','1'],
+  ]},
+ {id:'tata-casual', emoji:'🩳', title:'Tatá · Passeio & praia', who:'tata',
+  items:[
+   ['Shorts ou saias','2'],
+   ['Camisetas / regatas','2'],
+   ['Biquínis','2'],
+   ['Saída de praia','1'],
+  ]},
+ {id:'tata-sapatos', emoji:'👡', title:'Tatá · Sapatos & íntimas', who:'tata',
+  tip:'Não caia na armadilha ancestral de levar 17 sapatos. Três resolve a viagem inteira.',
+  items:[
+   ['Tênis confortável','1'],
+   ['Sandália elegante','1'],
+   ['Chinelo','1'],
+   ['Calcinhas','5'],
+   ['Sutiãs','2'],
+   ['Pijamas leves','2'],
+  ]},
+
+ {id:'caio-evento', emoji:'👔', title:'Caio · Evento & passeio', who:'caio',
+  items:[
+   ['Camisas polo ou sociais leves','3'],
+   ['Bermudas de sarja ou calças leves','2'],
+   ['Camisetas (passeio)','2'],
+  ]},
+ {id:'caio-praia', emoji:'🏖️', title:'Caio · Praia, sapatos & íntimas', who:'caio',
+  items:[
+   ['Bermudas de banho','2'],
+   ['Tênis','1'],
+   ['Chinelo','1'],
+   ['Cuecas','5'],
+   ['Pares de meia','5'],
+   ['Bermudas leves (dormir)','2'],
+  ]},
+
+ {id:'necessaire', emoji:'🧴', title:'Necessaire do casal · Higiene', who:'casal',
+  items:[
+   ['Escova de dentes','—'],
+   ['Pasta de dente','—'],
+   ['Fio dental','—'],
+   ['Desodorante','—'],
+   ['Perfume pequeno','—'],
+   ['Escova de cabelo','—'],
+   ['Protetor solar','☀️'],
+   ['Hidratante facial','—'],
+   ['Remédios de uso contínuo','—'],
+  ]},
+ {id:'farmacinha', emoji:'💊', title:'Farmacinha', who:'casal',
+  tip:'Leve — turista sempre acha que é imortal até comer algo estranho. 😬',
+  items:[
+   ['Dipirona','—'],
+   ['Dorflex','—'],
+   ['Antialérgico','—'],
+   ['Remédio para intestino','—'],
+   ['Band-aid','—'],
+  ]},
+
+ {id:'mochila-tata', emoji:'🎒', title:'Mochila da Tatá · Itens importantes', who:'tata',
+  items:[
+   ['Passaporte / RG','📄'],
+   ['Celular','—'],
+   ['Carregador','—'],
+   ['Power bank','🔋'],
+   ['Notebook','💻'],
+   ['Fone','—'],
+   ['Óculos de sol','🕶️'],
+   ['Documentos da palestra','📑'],
+  ]},
+ {id:'mochila-caio', emoji:'🎒', title:'Mochila do Caio', who:'caio',
+  items:[
+   ['Celular','—'],
+   ['Carregador','—'],
+   ['Fone','—'],
+   ['Documentos','📄'],
+  ]},
+];
+
+/* ---------- RENDER ---------- */
+const KEY='checklist-cartagena-v1';
+const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+const listEl=document.getElementById('list');
+
+DATA.forEach(sec=>{
+  const wrap=document.createElement('div');
+  wrap.className='section';
+  wrap.dataset.id=sec.id;
+  wrap.innerHTML=`
+    <div class="head">
+      <span class="emoji">${sec.emoji}</span>
+      <h3>${sec.title}</h3>
+      <span class="who ${sec.who}">${sec.who.toUpperCase()}</span>
+      <span class="mini" data-mini></span>
+      <span class="chev">▼</span>
+    </div>
+    <div class="minibar"><div data-minibar></div></div>
+    <div class="body">
+      ${sec.tip?`<div class="tip">💡 ${sec.tip}</div>`:''}
+      ${sec.items.map((it,i)=>{
+        const id=sec.id+'-'+i;
+        const chk=saved[id]?'checked':'';
+        const qty=it[1]&&it[1]!=='—'?`<span class="qty">${it[1]}</span>`:'';
+        return `<label class="item">
+          <input type="checkbox" data-key="${id}" ${chk}>
+          <span class="box"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></span>
+          <span class="txt">${it[0]}</span>${qty}
+        </label>`;
+      }).join('')}
+    </div>`;
+  listEl.appendChild(wrap);
+
+  // toggle collapse on header click (but not when clicking the pill)
+  wrap.querySelector('.head').addEventListener('click',()=>wrap.classList.toggle('collapsed'));
+});
+
+/* ---------- PROGRESS LOGIC ---------- */
+const allBoxes=[...document.querySelectorAll('input[type=checkbox]')];
+function refresh(){
+  let done=0;
+  DATA.forEach(sec=>{
+    const sel=document.querySelector(`.section[data-id="${sec.id}"]`);
+    const boxes=[...sel.querySelectorAll('input')];
+    const d=boxes.filter(b=>b.checked).length;
+    done+=d;
+    sel.querySelector('[data-mini]').textContent=`${d}/${boxes.length}`;
+    sel.querySelector('[data-minibar]').style.width=(d/boxes.length*100)+'%';
+  });
+  const total=allBoxes.length;
+  const pct=Math.round(done/total*100);
+  document.getElementById('pctAll').textContent=pct+'%';
+  document.getElementById('barAll').style.width=pct+'%';
+  document.getElementById('countAll').textContent=`${done} de ${total} itens marcados`;
+  const banner=document.getElementById('doneBanner');
+  banner.classList.toggle('show',done===total);
+}
+
+allBoxes.forEach(b=>b.addEventListener('change',()=>{
+  saved[b.dataset.key]=b.checked;
+  localStorage.setItem(KEY,JSON.stringify(saved));
+  refresh();
+}));
+
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!confirm('Desmarcar todos os itens da mala?'))return;
+  allBoxes.forEach(b=>b.checked=false);
+  localStorage.removeItem(KEY);
+  for(const k in saved)delete saved[k];
+  refresh();
+});
+
+refresh();
+</script>
+</body>
+</html>
